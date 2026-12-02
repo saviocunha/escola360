@@ -7,6 +7,7 @@ from escola360.usuarios import Usuario  # Aluno é uma especialização de Usuar
 if TYPE_CHECKING:
     from escola360.avaliacao import Nota, Frequencia
     from escola360.usuarios import Responsavel
+    
 
 
 class Aluno(Usuario):
@@ -70,14 +71,20 @@ class Aluno(Usuario):
 
     def calcular_frequencia(self, disciplina) -> float:
         """Calcula a % de presença do aluno em uma disciplina."""
-        freqs = [f for f in self.__frequencias if f.disciplina is disciplina]
+        freqs = [
+            f for f in self.__frequencias
+            if f.disciplina.id_disciplina == disciplina.id_disciplina
+        ]
         if not freqs:
             return 0.0
         return sum(f.status_frequencia == "P" for f in freqs) / len(freqs)*100
 
     def calcular_media(self, disciplina) -> float:
         """Calcula a média das notas do aluno em uma disciplina."""
-        notas = [n.valor for n in self.__notas if n.disciplina is disciplina]
+        notas = [
+            n.valor for n in self.__notas
+            if n.disciplina.id_disciplina == disciplina.id_disciplina
+        ]
         return sum(notas) / len(notas) if notas else 0.0
 
     # métodos internos (privados) usados por Professor e Responsavel para

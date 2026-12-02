@@ -16,7 +16,7 @@ def demo() -> None:
 
     # Criação do objeto Professor
     prof = Professor(
-        id_usuario=1, email="joao@escola.com", senha="123",
+        id_usuario=1, email="joao@escola.com", senha="senha123",
         cpf="529.982.247-25", telefone="9999", endereco="Rua X",
         id_professor=10, nome="João Silva", data_nascimento=date(1980, 1, 1),
     )
@@ -24,7 +24,7 @@ def demo() -> None:
 
     # Criação do objeto Aluno
     aluno_ana = Aluno(
-        id_usuario=4, email="ana@escola.com", senha="123",
+        id_usuario=4, email="ana@escola.com", senha="senha123",
         cpf="111.444.777-35", telefone="6666", endereco="Rua W",
         id_aluno=40, nome="Ana Pereira", data_nascimento=date(2010, 5, 10),
     )
@@ -39,7 +39,7 @@ def demo() -> None:
     print("--- 2. TESTES DE AUTENTICAÇÃO ---")
     
     # Login correto (deve retornar True)
-    if prof.fazer_login("joao@escola.com", "123"):
+    if prof.fazer_login("joao@escola.com", "senha123"):
         print(f"Login de {prof.nome}: SUCESSO.")
     
     # Login incorreto (deve retornar False)

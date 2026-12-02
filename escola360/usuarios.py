@@ -63,8 +63,20 @@ class Usuario(Autenticavel, ABC):
     @abstractmethod
     def tipo_usuario(self) -> str:
         ...
+
+    SENHA_MIN_LEN = 8
+    @classmethod
+    def _validar_senha(cls, senha:str) -> None:
+        """Aplica a politica mínima de senha a qualquer senha definida no sistema"""
+        if not isinstance(senha, str) or len(senha) < cls.SENHA_MIN_LEN:
+            raise ValueError(
+                f"Senha deve ter pelo menos {cls.SENHA_MIN_LEN} caracteres"
+            )
+
     
     def __init__(self, id_usuario: int, email: str, senha: str, cpf: str, telefone: str, endereco: str):
+        # Valida a senha antes de montar o objeto
+        self._validar_senha(senha)
         # A atribuição via propriedades (setters) garante que os dados passem
         # pelas validações de negócio logo na instanciação (ex: CPF e e-mail).
         self.id_usuario = id_usuario
@@ -99,10 +111,14 @@ class Usuario(Autenticavel, ABC):
 
     @email.setter
     def email(self, value: str) -> None:
-        """Valida o formato do e-mail usando a regex do módulo antes de atribuir."""
-        if not _EMAIL_RE.match(value or ""):
+        """Valida o formato do e-mail e normaliza para minúsculas antes de atribuir."""
+        if not isinstance(value, str):
+            raise ValueError(f"Email inválido: {value!r}")
+        normalizado = value.strip().lower()
+        
+        if not _EMAIL_RE.match(normalizado):
             raise ValueError(f'Email inválido: {value!r}')
-        self.__email = value
+        self.__email = normalizado
 
     @property
     def cpf(self) -> str:
@@ -167,14 +183,14 @@ class Usuario(Autenticavel, ABC):
 
     def fazer_login(self, email:str, senha:str) -> bool:
         """Implementação concreta do contrato Autenticavel."""
-        return self.email == email and self.verificar_senha(senha)
+        email_normalizado = email.strip().lower() if isinstance(email, str) else ""
+        return self.email == email_normalizado and self.verificar_senha(senha)
 
     def alterar_senha(self, senha_atual: str, nova_senha:str) -> None:
         """Valida a senha antiga, checa requisitos de complexidade e re-criptografa."""
         if not self.verificar_senha(senha_atual):
             raise ValueError ("Senha incorreta")
-        if len(nova_senha) < 8:
-            raise ValueError("Nova senha deve ter pelo menos 8 carateres")
+        self._validar_senha(nova_senha)
         salt = os.urandom(16)
         self.__senha_salt = salt
         self.__senha_hash = self._derivar_hash(nova_senha, salt)
@@ -199,9 +215,10 @@ class Usuario(Autenticavel, ABC):
 
     def atualizar(self, **dados) -> None:
         """Atualiza dinamicamente atributos do usuário passando pelos setters correspondentes."""
-        permitidos = {'email', 'telefone','endereço'}
+        permitidos = {'email', 'telefone','endereco'}
         for campo, valor in dados.items():
-            if campo not in permitidos:
+            # Só aceita campos editáveis que realmente existam como property na classe.
+            if campo not in permitidos or not isinstance(getattr(type(self), campo, None), property):
                 raise ValueError(f'campo não editável: {campo}')
             setattr(self, campo, valor)
 
