@@ -63,10 +63,21 @@ O projeto está organizado em módulos, cada um representando uma parte do domí
 
 ## Como Executar
 
-Certifique-se de ter o **Python 3.10+** instalado. No terminal, navegue até a **pasta raiz do repositório** (aquela que contém a subpasta `escola360/`) e execute:
+Pré-requisitos: **Python 3.12+** e **uv** instalado. Na raiz do repositório, execute:
 
 ```bash
-python -m escola360.main
+# Sincroniza as dependências e cria/atualiza o .venv
+uv sync
+
+# Executa a demonstração
+uv run python -m escola360.main
+```
+
+Para rodar os testes e o lint:
+
+```bash
+uv run pytest -v
+uv run flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
 ```
 
 Você deverá ver uma saída semelhante a:
@@ -468,8 +479,8 @@ Se a esteira encontrar qualquer erro pelo caminho (como um teste que não passou
 
 ## Requisitos
 
-- Python 3.10+
-- Nenhuma dependência externa
+- Python 3.12+
+- Dependências gerenciadas pelo `uv` (ver `pyproject.toml` e `uv.lock`)
 
 ---
 

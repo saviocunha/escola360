@@ -1,3 +1,4 @@
+# Nome exibido na aba "Actions" do repositório no GitHub
 name: Esteira de Integracao Continua (CI)
 
 # Define QUANDO o pipeline vai rodar (Neste caso, a cada Push na branch main)
@@ -15,29 +16,34 @@ jobs:
     runs-on: ubuntu-latest # A máquina virtual (Runner) que o GitHub vai nos emprestar
 
     steps:
+      # Passo 1: Clona o repositório para dentro do runner para que os arquivos possam ser acessados
       - name: 1. Baixar o codigo fonte (Checkout)
         uses: actions/checkout@v4
 
-      - name: 2. Configurar o ambiente Python
-        uses: actions/setup-python@v5
+      # Passo 2: Instala a ferramenta 'uv' (gerenciador rápido de pacotes e ambientes Python)
+      - name: 2. Instalar o uv
+        uses: astral-sh/setup-uv@v6
         with:
-          python-version: '3.12'
-
+          version: "0.13.12"
+          enable-cache: true
+      # Passo 3: Prepara o interpretador Python e instala as dependências do projeto
       - name: 3. Instalar dependencias
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install flake8
-
+          uv python install 3.12
+          uv sync --frozen
+      
+      # Passo 4: Análise estática de código para capturar bugs críticos antes mesmo dos testes
       - name: 4. Validacao Estatica (Lint com Flake8)
         run: |
           # O build vai quebrar se houver erros de sintaxe graves
-          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-
+          uv run flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics --extend-exclude=.venv
+      
+      # Passo 5: Executa a suíte de testes unitários e de integração da aplicação
       - name: 5. Rodar Testes Automatizados (Pytest)
         run: |
-          python -m pytest -v
-
+          uv run pytest -v
+      
+      # Passo 6: Valida se o Dockerfile consegue construir a imagem da aplicação sem falhas
       - name: 6. Testar o Build do Docker
         # Se os testes passarem, garantimos que a imagem Docker compila sem erros
         run: |

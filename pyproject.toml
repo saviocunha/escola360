@@ -1,0 +1,27 @@
+[project]
+name = "escola360"
+version = "0.1.0"
+description = "Sistema de gestao escolar Escola360 com APIREST"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "flask>=3.0",
+]
+
+# Dependencias usadas apenas no desenvolvimento/CI.
+# Instaladas por padrao em `uv sync`; excluidas com `--no-group dev`.
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "flake8>=7.0",
+]
+
+# O projeto e uma aplicacao, nao uma biblioteca instalavel.
+# Evita que o uv tente construir/instalar o proprio pacote no .venv.
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"

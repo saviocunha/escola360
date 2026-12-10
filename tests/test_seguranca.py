@@ -3,7 +3,6 @@ import pytest
 
 # Importa as classes principais do domínio do sistema escola360 que serão testadas
 from escola360.aluno import Aluno
-from escola360.aluno import Aluno
 from escola360.disciplinas import Disciplina
 from escola360.usuarios import Professor
 
