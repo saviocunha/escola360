@@ -6,7 +6,10 @@ from escola360.aluno import Aluno
 from escola360.usuarios import Professor
 from escola360.disciplinas import Disciplina
 
+
+# APIREST Escola360
 app = Flask(__name__)
+
 
 # --- BANCO DE DADOS EM MEMÓRIA (Para testes iniciais) ---
 # Aqui conectaremos o banco de dados no futuro.
@@ -39,6 +42,20 @@ def home():
             "status": "Online"
         }
     )
+
+
+@app.route ("/alunos", methods=["GET"])
+def listar_alunos():
+    """Lista os alunos matrículados"""
+    lista = []
+    for a in db["alunos"]:
+        lista.append({
+            "id": a.id_aluno,
+            "nome": a.nome,
+            "email": a.email
+
+        })
+    return jsonify(lista), 200
 
 
 
