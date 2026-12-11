@@ -61,7 +61,25 @@ db = {
 
 @app.route ('/')
 def home():
-    """Rota Inicial - API online"""
+    """Informações gerais da API
+    ---
+    tags:
+      - Início
+    produces:
+      - application/json
+    responses:
+      200:
+        description: API online
+        schema:
+          type: object
+          properties:
+            projeto:
+              type: string
+              example: Escola360 API
+            status:
+              type: string
+              example: Online
+    """
     return jsonify(
         {
             "projeto": "Escola360 API",
@@ -72,7 +90,30 @@ def home():
 
 @app.route ("/alunos", methods=["GET"])
 def listar_alunos():
-    """Lista os alunos matrículados"""
+    """Lista todos os alunos cadastrados
+    ---
+    tags:
+      - Alunos
+    produces:
+      - application/json
+    responses:
+      200:
+        description: Lista de alunos
+        schema:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 101
+              nome:
+                type: string
+                example: Ana Pereira
+              email:
+                type: string
+                example: ana@escola.com    
+    """
     lista = []
     for a in db["alunos"]:
         lista.append({
