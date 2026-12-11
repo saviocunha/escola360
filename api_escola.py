@@ -41,6 +41,7 @@ Swagger(app, template=swagger_template)
 # Aqui conectaremos o banco de dados no futuro.
 
 db = {
+    "proximo_id_aluno": 101, #A. Ferreira - Fiz algumas alterações na rota "cadastrar_alunos" para que o ID seja incrementado automaticamente pelo sistema.
     "alunos": [],
     "disciplinas": [Disciplina(1, "Matemática")],
     "professores": [
@@ -124,7 +125,148 @@ def listar_alunos():
         })
     return jsonify(lista), 200
 
+@app.route("/alunos", methods = ["POST"])
+def cadastrar_alunos(): 
+    """Cadastra um novo aluno
+    ---
+    tags:
+      - Alunos
+    consumes:
+      - application/json
+    produces:
+      - application/json
+    parameters:
+      - in: body
+        name: aluno
+        required: true
+        description: Dados do aluno a ser matriculado
+        schema:
+          type: object
+          required:
+            - email
+            - senha
+            - cpf
+            - telefone 
+            - endereco
+            - nome
+            - nascimento
+          properties:
+            email:
+              type: string
+              example: ana@escola.com
+            senha:
+              type: string
+              example: segura123
+              description: Minimo de 8 caracteres
+            cpf:
+              type: string
+              example: 111.444.777-35
+            telefone:
+              type: string
+              example: "88999999999"
+            endereco:
+              type: string
+              example: Rua A
+            nome:
+              type: string
+              example: Ana Pereira
+            nascimento:
+              type: string
+              format: date
+              example: "2010-05-10"
+    responses:
+      201:
+        description: Aluno matriculado
+        schema:
+          type: object
+          properties:
+            mensagem:
+              type: string
+              example: Aluno matriculado
+            id:
+              type: integer
+              example: 101
+      400:
+        description: Dados invalidos
+        schema:
+          type: object
+          properties:
+            erro:
+              type: string
+              example: Senha deve ter pelo menos 8 caracteres
+    """
+    dados = request.get_json(silent=True) or {}
+    id_atual = db["proximo_id_aluno"]
+    try:
+        novo = Aluno(
+            id_usuario=len(db["alunos"]) + 1,
+            email=dados["email"],
+            senha=dados["senha"],
+            cpf=dados["cpf"],
+            telefone=dados["telefone"],
+            endereco=dados["endereco"],
+            id_aluno=id_atual,
+            nome=dados["nome"],
+            data_nascimento=date.fromisoformat(dados["nascimento"]),
+        )
+        db["alunos"].append(novo)
+        db["proximo_id_aluno"] += 1
+        return jsonify({"mensagem": "Aluno matriculado!", "id": novo.id_aluno}), 201
 
+    except Exception as e:
+        return jsonify({"erro": str(e)}), 400
+
+@app.route("/alunos/<int:id_aluno>", methods=["GET"])
+def obter_aluno(id_aluno):
+    """Consulta um aluno pelo ID
+    ---
+    tags:
+      - Alunos
+    produces:
+      - application/json
+    parameters:
+      - in: path
+        name: id_aluno
+        type: integer
+        required: true
+        description: ID do Aluno
+        example: 101
+    responses:
+      200:
+        description: Dados do aluno e suas notas
+        schema:
+          type: object
+          properties:
+            nome:
+              type: string
+              example: Ana Pereira
+            cpf:
+              type: string
+              example: 111.444.777-35
+            notas:
+              type: array
+              items:
+                type: number
+                example: 9.0
+      404:
+        description: Aluno não encontrado
+        schema:
+          type: object
+          properties:
+            erro:
+              type: string
+              example: Aluno não encontrado
+    """
+    aluno = next((a for a in db["alunos"] if a.id_aluno == id_aluno), None)
+    if aluno:
+        return jsonify(
+            {
+                "nome": aluno.nome,
+                "cpf": aluno.cpf,
+                "notas": [n.valor for n in aluno.consultar_nota()],
+            }
+        )
+    return jsonify({"erro": "Aluno não encontrado"}), 404
 
 if __name__ == '__main__':
     app.run(debug=True)
