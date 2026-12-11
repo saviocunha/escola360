@@ -5,6 +5,7 @@ description = "Sistema de gestao escolar Escola360 com APIREST"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "flasgger>=0.9.7.1",
     "flask>=3.0",
 ]
 

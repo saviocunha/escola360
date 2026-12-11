@@ -1,6 +1,9 @@
 from flask import Flask, jsonify, request
 from datetime import date
 
+from flasgger import Swagger
+
+
 # Imports das classes do projeto
 from escola360.aluno import Aluno
 from escola360.usuarios import Professor
@@ -9,6 +12,29 @@ from escola360.disciplinas import Disciplina
 
 # APIREST Escola360
 app = Flask(__name__)
+
+# --- CONFIGURAÇÃO DA DOCUMENTAÇÃO SWAGGER ---
+swagger_template = {
+    "swagger": "2.0",
+    "info": {
+        "title": "Escola360 API",
+        "description": "Documentação interativa dos endpoints da API Escola360.",
+        "version": "1.0.0",
+    },
+    "basePath": "/",
+    "schemes": ["http"],
+    "tags": [
+        {"name": "Início", "description": "Informações gerais da API"},
+        {"name": "Alunos", "description": "Cadastro e consulta de alunos"},
+        {"name": "Disciplinas", "description": "Consulta da grade curricular"},
+        {"name": "Notas", "description": "Lançamento de notas"},
+        {"name": "Autenticação", "description": "Login de usuários"},
+    ],
+}
+
+Swagger(app, template=swagger_template)
+
+
 
 
 # --- BANCO DE DADOS EM MEMÓRIA (Para testes iniciais) ---
