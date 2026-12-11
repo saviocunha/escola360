@@ -3,16 +3,30 @@ from datetime import date
 
 # Imports das classes do projeto
 from escola360.aluno import Aluno
-from escola360.usuarios import Professor, Gestor
+from escola360.usuarios import Professor
 from escola360.disciplinas import Disciplina
+
+app = Flask(__name__)
 
 # --- BANCO DE DADOS EM MEMÓRIA (Para testes iniciais) ---
 # Aqui conectaremos o banco de dados no futuro.
 
 db = {
     "alunos": [],
-    "disciplinas": [Disciplina(1, "Matemática", 80)],
-    "professores": [Professor(10, "prof@escola.com", "123", "111.222.333-44", "9999", "Rua X", 1, "Dr. Newton")]
+    "disciplinas": [Disciplina(1, "Matemática")],
+    "professores": [
+        Professor(
+            id_usuario=10,
+            email="prof@escola.com",
+            senha="segura123",
+            cpf="529.982.247-25",
+            telefone="9999",
+            endereco="Rua X",
+            id_professor=1,
+            nome="Dr. Newton",
+            data_nascimento=date(1980, 1, 1),
+        )
+    ],
 }
 
 
