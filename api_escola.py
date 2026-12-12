@@ -270,3 +270,127 @@ def obter_aluno(id_aluno):
 
 if __name__ == '__main__':
     app.run(debug=True)
+
+@app.route("/disciplinas", methods=["GET"])
+def listar_disciplinas():
+    """Lista as disciplinas disponíveis
+    ---
+    tags:
+      - Disciplinas
+    produces:
+      - application/json
+    responses:
+      200:
+        description: Grade de disciplinas
+        schema:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 1
+              nome:
+                type: string
+                example: Matemática
+    """
+    return jsonify(
+        [{"id": d.id_disciplina, "nome": d.nome} for d in db["disciplinas"]]
+    )
+
+@app.route("/notas", methods=["POST"])
+def lancar_nota():
+    """Lança uma nota para um aluno
+    ---
+    tags:
+      - Notas
+    consumes:
+      - application/json
+    produces:
+      - application/json
+    parameters:
+      - in: body
+        name: nota
+        required: true
+        description: Dados da nota
+        schema:
+          type: object
+          required:
+            - id_aluno
+            - id_disciplina
+            - valor
+          properties:
+            id_aluno:
+              type: integer
+              example: 101
+            id_disciplina:
+              type: integer
+              example: 1
+            valor:
+              type: number
+              format: float
+              example: 9.0
+            tipo_avaliacao:
+              type: string
+              example: Prova
+              description: Opcional. O padrão é Prova.
+    responses:
+      201:
+        description: Nota lançada
+        schema:
+          type: object
+          properties:
+            mensagem:
+              type: string
+              example: Nota lançada
+            aluno:
+              type: string
+              example: Ana Pereira
+            valor:
+              type: number
+              example: 9.0
+      400:
+        description: Aluno ou disciplina inválidos
+        schema:
+          type: object
+          properties:
+            erro:
+              type: string
+              example: Aluno ou disciplina inválidos
+    """
+    dados = request.get_json(silent=True) or {}
+    professor = db["professores"][0]
+    aluno = next(
+        (a for a in db["alunos"] if a.id_aluno == int(dados.get("id_aluno", 0))),
+        None,
+    )
+    disciplina = next(
+        (
+            d
+            for d in db["disciplinas"]
+            if d.id_disciplina == int(dados.get("id_disciplina", 0))
+        ),
+        None,
+    )
+
+    if aluno and disciplina:
+        try:
+            nova_nota = professor.lancar_nota(
+                aluno,
+                disciplina,
+                date.today(),
+                dados.get("tipo_avaliacao", "Prova"),
+                float(dados["valor"]),
+            )
+        except (KeyError, TypeError, ValueError) as e:
+            return jsonify({"erro": str(e)}), 400
+
+        return jsonify(
+            {
+                "mensagem": "Nota lançada",
+                "aluno": aluno.nome,
+                "valor": nova_nota.valor,
+            }
+        ), 201
+
+    return jsonify({"erro": "Aluno ou disciplina inválidos"}), 400
