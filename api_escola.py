@@ -28,7 +28,6 @@ swagger_template = {
         {"name": "Alunos", "description": "Cadastro e consulta de alunos"},
         {"name": "Disciplinas", "description": "Consulta da grade curricular"},
         {"name": "Notas", "description": "Lançamento de notas"},
-        {"name": "Autenticação", "description": "Login de usuários"},
     ],
 }
 
@@ -57,7 +56,7 @@ db = {
     ],
 }
 
-
+# ROTA 0 - Rota inicial - API online - Savio
 @app.route ('/')
 def home():
     """Informações gerais da API
@@ -86,7 +85,7 @@ def home():
         }
     )
 
-
+# ROTA 1 - Lista todos os alunos - Savio
 @app.route ("/alunos", methods=["GET"])
 def listar_alunos():
     """Lista todos os alunos cadastrados
@@ -123,6 +122,8 @@ def listar_alunos():
         })
     return jsonify(lista), 200
 
+
+# ROTA 2 - Cadastramento de Alunos - A. Ferreira
 @app.route("/alunos", methods = ["POST"])
 def cadastrar_alunos(): 
     """Cadastra um novo aluno
@@ -214,6 +215,8 @@ def cadastrar_alunos():
     except Exception as e:
         return jsonify({"erro": str(e)}), 400
 
+
+# ROTA 3 - Consulta alunos pelo Id - A. Ferreira
 @app.route("/alunos/<int:id_aluno>", methods=["GET"])
 def obter_aluno(id_aluno):
     """Consulta um aluno pelo ID
@@ -267,8 +270,7 @@ def obter_aluno(id_aluno):
     return jsonify({"erro": "Aluno não encontrado"}), 404
 
 
-#ROTA 4: PUT - Atualizar telefone e/ou endereço de um aluno (BEA)
-
+#ROTA 4: PUT - Atualizar telefone e/ou endereço de um aluno (BEATRIZ)
 @app.route("/alunos/<int:id_aluno>", methods=["PUT"])
 def atualizar_aluno(id_aluno):
     """Atualiza telefone e/ou endereço de um aluno
@@ -343,7 +345,8 @@ def atualizar_aluno(id_aluno):
 
     return jsonify({"status": "Dados atualizados"}), 200
 
-#ROTA 5 : DELETE - Remover um aluno pelo ID (BEA)
+
+#ROTA 5 : DELETE - Remover um aluno pelo ID (BEATRIZ)
 @app.route("/alunos/<int:id_aluno>", methods=["DELETE"])
 def remover_aluno(id_aluno):
     """Remove um aluno pelo ID
@@ -385,7 +388,7 @@ def remover_aluno(id_aluno):
     return jsonify({"erro": "Aluno não encontrado"}), 404    
 
 
-#ROTA 6
+# ROTA 6 - Lista disciplinas - Diogo
 
 @app.route("/disciplinas", methods=["GET"])
 def listar_disciplinas():
@@ -415,7 +418,7 @@ def listar_disciplinas():
     )
 
 
-#ROTA 7
+# ROTA 7 - Lança nota para aluno - Diogo
 @app.route("/notas", methods=["POST"])
 def lancar_nota():
     """Lança uma nota para um aluno
@@ -512,6 +515,9 @@ def lancar_nota():
         ), 201
 
     return jsonify({"erro": "Aluno ou disciplina inválidos"}), 400
+
+
+
 
 if __name__ == '__main__':
     app.run(debug=True)

@@ -111,6 +111,389 @@ Notas registradas em Matemática:
 > Os textos exatos podem variar conforme adaptações no arquivo `main.py`.
 
 ---
+## API REST
+
+A API está implementada em [`api_escola.py`](api_escola.py) com Flask e documentação interativa gerada pelo Flasgger.
+
+### Documentação
+
+Com o servidor em execução, acesse:
+
+- [Swagger UI](http://127.0.0.1:5000/apidocs/) — documentação interativa com o botão **Try it out**.
+- [Especificação JSON](http://127.0.0.1:5000/apispec_1.json) — especificação Swagger usada pela interface.
+
+> Os links acima apontam para o servidor local. Eles só funcionam enquanto a API estiver rodando.
+
+### Como iniciar a API
+
+Na raiz do repositório, execute:
+
+```bash
+uv sync
+uv run python api_escola.py
+```
+
+O servidor ficará disponível em `http://127.0.0.1:5000`.
+
+> Por enquando o banco de dados é em memória. Ao reiniciar o servidor, os alunos e as notas cadastrados são apagados. Se a porta 5000 estiver ocupada, o Flask informará outro endereço.
+
+### Teste rápido pela interface Swagger
+
+Com o servidor em execução, abra [http://127.0.0.1:5000/apidocs/](http://127.0.0.1:5000/apidocs/) no navegador. A interface lista todas as rotas implementadas e permite executá-las sem instalar ferramentas extras.
+
+Para testar qualquer rota:
+
+1. Clique no endpoint desejado (por exemplo, **POST /alunos**) para expandi-lo.
+2. Clique em **Try it out**.
+3. Preencha os campos de caminho/query ou cole o corpo JSON indicado.
+4. Clique em **Execute**.
+5. Confira em **Server response** o código de status e o JSON retornado.
+
+> Os exemplos abaixo assumem um servidor recém-iniciado. Se você já cadastrou alunos, o ID gerado pode ser diferente; use o ID retornado no `POST /alunos`.
+
+#### 1. Verificar se a API está online
+
+No Swagger, abra **GET /** e clique em **Try it out → Execute**.
+
+Resposta esperada (`200`):
+
+```json
+{
+  "projeto": "Escola360 API",
+  "status": "Online"
+}
+```
+
+#### 2. Cadastrar um aluno
+
+No Swagger, abra **POST /alunos**, clique em **Try it out** e cole no corpo:
+
+```json
+{
+  "email": "ana@escola.com",
+  "senha": "segura123",
+  "cpf": "111.444.777-35",
+  "telefone": "88999999999",
+  "endereco": "Rua A",
+  "nome": "Ana Pereira",
+  "nascimento": "2010-05-10"
+}
+```
+
+Clique em **Execute**.
+
+Resposta esperada (`201`):
+
+```json
+{
+  "mensagem": "Aluno matriculado!",
+  "id": 101
+}
+```
+
+> O `id_aluno` é gerado automaticamente pelo servidor. Não envie esse campo no corpo da requisição.
+
+#### 3. Consultar o aluno
+
+No Swagger, abra **GET /alunos/{id_aluno}**, clique em **Try it out**, informe `101` no campo `id_aluno` e clique em **Execute**.
+
+Resposta esperada (`200`):
+
+```json
+{
+  "nome": "Ana Pereira",
+  "cpf": "111.444.777-35",
+  "notas": []
+}
+```
+
+#### 4. Lançar uma nota
+
+No Swagger, abra **POST /notas**, clique em **Try it out** e cole:
+
+```json
+{
+  "id_aluno": 101,
+  "id_disciplina": 1,
+  "valor": 9.0,
+  "tipo_avaliacao": "Prova"
+}
+```
+
+Clique em **Execute**.
+
+Resposta esperada (`201`):
+
+```json
+{
+  "mensagem": "Nota lançada",
+  "aluno": "Ana Pereira",
+  "valor": 9.0
+}
+```
+
+#### 5. Conferir a nota no aluno
+
+No Swagger, abra **GET /alunos/{id_aluno}**, informe `101` no campo `id_aluno` e clique em **Execute**.
+
+Resposta esperada (`200`):
+
+```json
+{
+  "nome": "Ana Pereira",
+  "cpf": "111.444.777-35",
+  "notas": [9.0]
+}
+```
+
+#### 6. Atualizar telefone e endereço
+
+No Swagger, abra **PUT /alunos/{id_aluno}**, clique em **Try it out**, informe `101` no campo `id_aluno` e cole no corpo:
+
+```json
+{
+  "telefone": "11988887777",
+  "endereco": "Rua B, 401"
+}
+```
+
+Clique em **Execute**.
+
+Resposta esperada (`200`):
+
+```json
+{
+  "status": "Dados atualizados"
+}
+```
+
+> O telefone deve ter 10 ou 11 dígitos numéricos. A rota não devolve os dados atualizados; use o status `200` como confirmação.
+
+#### 7. Remover o aluno
+
+No Swagger, abra **DELETE /alunos/{id_aluno}**, informe `101` no campo `id_aluno` e clique em **Execute**.
+
+Resposta esperada (`200`):
+
+```json
+{
+  "mensagem": "Aluno removido"
+}
+```
+
+### Referência das rotas implementadas
+
+Nas rotas com `{id_aluno}`, substitua pelo número do aluno. Os exemplos abaixo usam o aluno `101` criado no teste rápido. Todas as rotas podem ser executadas em `/apidocs/` pelo botão **Try it out**.
+
+| Método | Rota | Descrição | Sucesso | Erros |
+|---|---|---|---|---|
+| GET | `/` | Verifica se a API está online | 200 | - |
+| GET | `/alunos` | Lista todos os alunos | 200 | - |
+| POST | `/alunos` | Cadastra um aluno | 201 | 400 |
+| GET | `/alunos/{id_aluno}` | Consulta um aluno pelo ID | 200 | 404 |
+| PUT | `/alunos/{id_aluno}` | Atualiza telefone e/ou endereço | 200 | 400, 404 |
+| DELETE | `/alunos/{id_aluno}` | Remove um aluno | 200 | 404 |
+| GET | `/disciplinas` | Lista as disciplinas | 200 | - |
+| POST | `/notas` | Lança uma nota | 201 | 400 |
+
+#### GET /alunos
+
+No Swagger, abra **GET /alunos** e clique em **Try it out → Execute**.
+
+Resposta (`200`) com um aluno cadastrado:
+
+```json
+[
+  {
+    "id": 101,
+    "nome": "Ana Pereira",
+    "email": "ana@escola.com"
+  }
+]
+```
+
+Sem alunos cadastrados, a resposta é `[]`.
+
+#### POST /alunos
+
+No Swagger, abra **POST /alunos**, clique em **Try it out** e cole no corpo:
+
+```json
+{
+  "email": "ana@escola.com",
+  "senha": "segura123",
+  "cpf": "111.444.777-35",
+  "telefone": "88999999999",
+  "endereco": "Rua A",
+  "nome": "Ana Pereira",
+  "nascimento": "2010-05-10"
+}
+```
+
+Campos obrigatórios: `email`, `senha`, `cpf`, `telefone`, `endereco`, `nome` e `nascimento`.
+
+Regras:
+
+- `senha`: mínimo de 8 caracteres.
+- `cpf`: CPF válido.
+- `nascimento`: formato `AAAA-MM-DD`.
+- `telefone`: no cadastro o valor é armazenado como texto; na atualização via `PUT`, precisa ter 10 ou 11 dígitos numéricos.
+
+Resposta (`201`):
+
+```json
+{
+  "mensagem": "Aluno matriculado!",
+  "id": 101
+}
+```
+
+#### GET /alunos/{id_aluno}
+
+No Swagger, abra **GET /alunos/{id_aluno}**, clique em **Try it out**, informe `101` no campo `id_aluno` e clique em **Execute**.
+
+Resposta (`200`):
+
+```json
+{
+  "nome": "Ana Pereira",
+  "cpf": "111.444.777-35",
+  "notas": [9.0]
+}
+```
+
+Se o aluno não existir (`404`):
+
+```json
+{
+  "erro": "Aluno não encontrado"
+}
+```
+
+#### PUT /alunos/{id_aluno}
+
+No Swagger, abra **PUT /alunos/{id_aluno}**, clique em **Try it out**, informe `101` no campo `id_aluno` e cole no corpo (pode enviar um ou os dois campos):
+
+```json
+{
+  "telefone": "11988887777",
+  "endereco": "Rua B, 401"
+}
+```
+
+Resposta (`200`):
+
+```json
+{
+  "status": "Dados atualizados"
+}
+```
+
+Telefone inválido (`400`):
+
+```json
+{
+  "erro": "Telefone inválido"
+}
+```
+
+Aluno inexistente (`404`):
+
+```json
+{
+  "erro": "Aluno não encontrado"
+}
+```
+
+#### DELETE /alunos/{id_aluno}
+
+No Swagger, abra **DELETE /alunos/{id_aluno}**, clique em **Try it out**, informe `101` no campo `id_aluno` e clique em **Execute**.
+
+Resposta (`200`):
+
+```json
+{
+  "mensagem": "Aluno removido"
+}
+```
+
+Aluno inexistente (`404`):
+
+```json
+{
+  "erro": "Aluno não encontrado"
+}
+```
+
+#### GET /disciplinas
+
+No Swagger, abra **GET /disciplinas** e clique em **Try it out → Execute**.
+
+Resposta (`200`):
+
+```json
+[
+  {
+    "id": 1,
+    "nome": "Matemática"
+  }
+]
+```
+
+#### POST /notas
+
+No Swagger, abra **POST /notas**, clique em **Try it out** e cole no corpo:
+
+```json
+{
+  "id_aluno": 101,
+  "id_disciplina": 1,
+  "valor": 9.0,
+  "tipo_avaliacao": "Prova"
+}
+```
+
+Campos obrigatórios: `id_aluno`, `id_disciplina` e `valor`. `tipo_avaliacao` é opcional e usa `"Prova"` como padrão.
+
+Resposta (`201`):
+
+```json
+{
+  "mensagem": "Nota lançada",
+  "aluno": "Ana Pereira",
+  "valor": 9.0
+}
+```
+
+Erros comuns (`400`):
+
+```json
+{
+  "erro": "Aluno ou disciplina inválidos"
+}
+```
+
+```json
+{
+  "erro": "valor da nota deve estar entre 0 e 10"
+}
+```
+
+### Erros comuns
+
+| Status | Situação | Exemplo de resposta |
+|---|---|---|
+| 400 | CPF inválido no cadastro | `{"erro": "CPF inválido: '111.111.111-11'"}` |
+| 400 | Senha com menos de 8 caracteres | `{"erro": "Senha deve ter pelo menos 8 caracteres"}` |
+| 400 | Campo obrigatório ausente | `{"erro": "'email'"}` |
+| 400 | Telefone inválido no PUT | `{"erro": "Telefone inválido"}` |
+| 400 | Aluno ou disciplina inválidos na nota | `{"erro": "Aluno ou disciplina inválidos"}` |
+| 400 | Nota fora do intervalo de 0 a 10 | `{"erro": "valor da nota deve estar entre 0 e 10"}` |
+| 404 | Aluno não encontrado | `{"erro": "Aluno não encontrado"}` |
+
+
+
+---
 
 ## Conceitos de Design e Boas Práticas
 
