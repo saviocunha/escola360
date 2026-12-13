@@ -35,8 +35,6 @@ swagger_template = {
 Swagger(app, template=swagger_template)
 
 
-
-
 # --- BANCO DE DADOS EM MEMÓRIA (Para testes iniciais) ---
 # Aqui conectaremos o banco de dados no futuro.
 
@@ -268,8 +266,126 @@ def obter_aluno(id_aluno):
         )
     return jsonify({"erro": "Aluno não encontrado"}), 404
 
-if __name__ == '__main__':
-    app.run(debug=True)
+
+#ROTA 4: PUT - Atualizar telefone e/ou endereço de um aluno (BEA)
+
+@app.route("/alunos/<int:id_aluno>", methods=["PUT"])
+def atualizar_aluno(id_aluno):
+    """Atualiza telefone e/ou endereço de um aluno
+    ---
+    tags:
+      - Alunos
+    consumes:
+      - application/json
+    produces:
+      - application/json
+    parameters:
+      - in: path
+        name: id_aluno
+        type: integer
+        required: true
+        description: ID do aluno
+        example: 101
+      - in: body
+        name: dados
+        required: true
+        description: Campos que serão atualizados (pode ser um ou ambos)
+        schema:
+          type: object
+          properties:
+            telefone:
+              type: string
+              example: "889"
+            endereco:
+              type: string
+              example: Rua B, 401
+    responses:
+      200:
+        description: Dados atualizados
+        schema:
+          type: object
+          properties:
+            status:
+              type: string
+              example: Dados atualizados
+      400:
+        description: Dados inválidos
+        schema:
+          type: object
+          properties:
+            erro:
+              type: string
+              example: Telefone inválido
+      404:
+        description: Aluno não encontrado
+        schema:
+          type: object
+          properties:
+            erro:
+              type: string
+              example: Aluno não encontrado
+    """
+    dados = request.get_json(silent=True) or {}
+    aluno = next((a for a in db["alunos"] if a.id_aluno == id_aluno), None)
+    if not aluno:
+        return jsonify({"erro": "Aluno não encontrado"}), 404
+
+    if "telefone" in dados:
+        tel = str(dados["telefone"])
+        if not tel.isdigit() or len(tel) not in (10, 11):
+            return jsonify({"erro": "Telefone inválido"}), 400
+
+    try:
+        aluno.telefone = dados.get("telefone", aluno.telefone)
+        aluno.endereco = dados.get("endereco", aluno.endereco)
+    except Exception as e:
+        return jsonify({"erro": str(e)}), 400
+
+    return jsonify({"status": "Dados atualizados"}), 200
+
+#ROTA 5 : DELETE - Remover um aluno pelo ID (BEA)
+@app.route("/alunos/<int:id_aluno>", methods=["DELETE"])
+def remover_aluno(id_aluno):
+    """Remove um aluno pelo ID
+    ---
+    tags:
+      - Alunos
+    produces:
+      - application/json
+    parameters:
+      - in: path
+        name: id_aluno
+        type: integer
+        required: true
+        description: ID do aluno
+        example: 101
+    responses:
+      200:
+        description: Aluno removido
+        schema:
+          type: object
+          properties:
+            mensagem:
+              type: string
+              example: Aluno removido
+      404:
+        description: Aluno não encontrado
+        schema:
+          type: object
+          properties:
+            erro:
+              type: string
+              example: Aluno não encontrado
+    """
+    original_size = len(db["alunos"])
+    db["alunos"] = [a for a in db["alunos"] if a.id_aluno != id_aluno]
+
+    if len(db["alunos"]) < original_size:
+        return jsonify({"mensagem": "Aluno removido"}), 200
+    return jsonify({"erro": "Aluno não encontrado"}), 404    
+
+
+#ROTA 6
 
 @app.route("/disciplinas", methods=["GET"])
 def listar_disciplinas():
@@ -298,6 +414,8 @@ def listar_disciplinas():
         [{"id": d.id_disciplina, "nome": d.nome} for d in db["disciplinas"]]
     )
 
+
+#ROTA 7
 @app.route("/notas", methods=["POST"])
 def lancar_nota():
     """Lança uma nota para um aluno
@@ -394,3 +512,6 @@ def lancar_nota():
         ), 201
 
     return jsonify({"erro": "Aluno ou disciplina inválidos"}), 400
+
+if __name__ == '__main__':
+    app.run(debug=True)
