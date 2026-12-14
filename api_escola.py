@@ -297,7 +297,7 @@ def atualizar_aluno(id_aluno):
           properties:
             telefone:
               type: string
-              example: "889"
+              example: "88999999999"
             endereco:
               type: string
               example: Rua B, 401
