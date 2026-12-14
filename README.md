@@ -491,8 +491,17 @@ Erros comuns (`400`):
 | 400 | Nota fora do intervalo de 0 a 10 | `{"erro": "valor da nota deve estar entre 0 e 10"}` |
 | 404 | Aluno não encontrado | `{"erro": "Aluno não encontrado"}` |
 
+---
 
+## Possiveis usos da nossa API
 
+A Escola360 API atua como uma base centralizada e padronizada para modernizar a rotina escolar. Ao concentrar o cadastro dos estudantes e o registro de avaliações em um único serviço, ela permite que diferentes interfaces (sites, aplicativos ou sistemas internos) consumam e alimentem os mesmos dados em tempo real.
+
+Na prática, a secretaria ganha uma fonte única para gerenciar matrículas e dados cadastrais sem o caos de múltiplas versões de planilhas; os professores passam a registrar avaliações de forma direta e estruturada, alimentando o histórico do aluno em tempo real; e a gestão consegue plugar painéis de indicadores ou até um aplicativo simples para que as famílias acompanhem o boletim pelo celular. 
+
+Por seguir o padrão REST, a solução funciona como um motor silencioso por trás das interfaces, garantindo consistência e agilidade na troca de informações.
+Como o projeto atual ainda opera como um protótipo funcional, a transição para um ambiente de produção real exige etapas técnicas bem definidas para sustentar essa operação com segurança.
+ 
 ---
 
 ## Conceitos de Design e Boas Práticas
